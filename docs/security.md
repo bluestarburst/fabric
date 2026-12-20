@@ -66,3 +66,9 @@ OpenRTC tuple is rejected. Assertions, installation keys, and certificates are
 read by secret reference and never accepted from WebView storage. Progress
 frames carry only provider-normalized status; the final result remains
 protected by its exact digest and action-bound ACK.
+
+## Native presentation caller
+
+An embedding host may set FABRIC_MCP_CALLER_PUBLIC_KEY to a fresh Ed25519 verification key for each daemon launch. Send the short-lived signed caller proof only in the app.openrtc.fabric/caller.v1 metadata field on fabric_call_tool. Fabric checks the audience, argument object, tool, lifetime and one-use nonce. A proof is valid for at most 30 seconds. Reissue a proof on retries and retain the original idempotency key.
+
+Only the locally configured avatar-native-presentation provider receives verified caller metadata. The full identity is scoped to the current request. The catalog uses a digest for caller separation. Never record proofs or identity payloads in logs. The host still owns authorization and approval decisions.

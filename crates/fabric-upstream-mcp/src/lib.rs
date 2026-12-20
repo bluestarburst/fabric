@@ -170,7 +170,16 @@ impl ToolExecutor for UpstreamMcpExecutor {
                 ));
             }
         };
-        let params = CallToolRequestParams::new(call.tool_id.clone()).with_arguments(arguments);
+        let mut params = CallToolRequestParams::new(call.tool_id.clone()).with_arguments(arguments);
+        if self.config.provider_id == "avatar-native-presentation" {
+            let identity = fabric_core::caller::native_identity(call.request_id)?;
+            let mut meta = rmcp::model::Meta::default();
+            meta.insert(
+                "app.openrtc.fabric/callerIdentity".into(),
+                Value::String(identity),
+            );
+            params.meta = Some(meta);
+        }
         let request = ClientRequest::CallToolRequest(CallToolRequest::new(params));
         let options = PeerRequestOptions::with_timeout(std::time::Duration::from_secs(
             self.config.call_timeout_secs,

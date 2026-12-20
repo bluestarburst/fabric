@@ -540,13 +540,18 @@ async fn service(
         executor,
     )
     .with_owner_approval_wait(wait_for_owner_approval);
-    Ok(FabricMcp::new(
+    let mcp = FabricMcp::new(
         service,
         ArtifactValidator::new(ValidationPolicy::default()),
         ProjectionConfig {
             direct_tool_allowlist,
         },
-    ))
+    );
+    match std::env::var("FABRIC_MCP_CALLER_PUBLIC_KEY") {
+        Ok(encoded) => Ok(mcp.with_verifier(fabric_core::caller::CallerVerifier::new(&encoded)?)),
+        Err(std::env::VarError::NotPresent) => Ok(mcp),
+        Err(_) => anyhow::bail!("Invalid caller verification key"),
+    }
 }
 
 async fn run_stdio(
@@ -1208,6 +1213,9 @@ fn print_value(value: &serde_json::Value, json_output: bool) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod caller_test;
 
 #[cfg(test)]
 mod tests {

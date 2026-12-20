@@ -65,6 +65,7 @@ pub struct FabricMcp {
     service: FabricService,
     validator: ArtifactValidator,
     projection: ProjectionConfig,
+    verifier: Option<fabric_core::caller::CallerVerifier>,
 }
 
 impl FabricMcp {
@@ -78,7 +79,14 @@ impl FabricMcp {
             service,
             validator,
             projection,
+            verifier: None,
         }
+    }
+
+    #[must_use]
+    pub fn with_verifier(mut self, verifier: fabric_core::caller::CallerVerifier) -> Self {
+        self.verifier = Some(verifier);
+        self
     }
 
     fn stable_tools() -> Vec<Tool> {
@@ -144,6 +152,20 @@ impl FabricMcp {
         context: RequestContext<RoleServer>,
     ) -> CallToolResult {
         let arguments = Value::Object(request.arguments.unwrap_or_default());
+        let proof = request
+            .meta
+            .as_ref()
+            .and_then(|m| m.get("app.openrtc.fabric/caller.v1"))
+            .or_else(|| context.meta.get("app.openrtc.fabric/caller.v1"));
+        let caller = match (proof, &self.verifier) {
+            (Some(proof), Some(verifier)) if request.name.as_ref() == CALL_TOOL => {
+                match verifier.verify(proof, CALL_TOOL, &arguments) {
+                    Ok(caller) => Some(caller),
+                    Err(error) => return result_to_mcp(Err(error)),
+                }
+            }
+            _ => None,
+        };
         let progress_token = request
             .meta
             .as_ref()
@@ -170,8 +192,13 @@ impl FabricMcp {
             PROPOSE => self.propose(arguments),
             GET_PROPOSAL => self.get_proposal(arguments),
             CALL_TOOL => {
-                self.call_tool(arguments, context.ct.clone(), progress_reporter.clone())
-                    .await
+                self.call_tool(
+                    arguments,
+                    context.ct.clone(),
+                    progress_reporter.clone(),
+                    caller,
+                )
+                .await
             }
             name if self
                 .projection
@@ -271,21 +298,31 @@ impl FabricMcp {
         value: Value,
         cancellation: tokio_util::sync::CancellationToken,
         progress: Option<Arc<dyn ToolProgressReporter>>,
+        caller: Option<fabric_core::caller::VerifiedCaller>,
     ) -> fabric_core::Result<Value> {
         let input: CallInput = from_value(value)?;
-        let call = input.into_call()?;
+        let mut call = input.into_call()?;
+        if let Some(host) = &caller {
+            call.caller_identity = host.subject();
+        }
         let request_id = call.request_id;
-        tokio::select! {
-            result = async {
-                match progress {
-                    Some(reporter) => self.service.call_with_progress(call, reporter).await,
-                    None => self.service.call(call).await,
+        let execution = async {
+            tokio::select! {
+                result = async {
+                    match progress {
+                        Some(reporter) => self.service.call_with_progress(call, reporter).await,
+                        None => self.service.call(call).await,
+                    }
+                } => serde_json::to_value(result?).map_err(invalid),
+                () = cancellation.cancelled() => {
+                    self.service.cancel(request_id).await?;
+                    Err(FabricError::Executor("request cancelled by MCP client".into()))
                 }
-            } => serde_json::to_value(result?).map_err(invalid),
-            () = cancellation.cancelled() => {
-                self.service.cancel(request_id).await?;
-                Err(FabricError::Executor("request cancelled by MCP client".into()))
             }
+        };
+        match caller {
+            Some(host) => host.scope(request_id, execution).await,
+            None => execution.await,
         }
     }
 
@@ -316,6 +353,7 @@ impl FabricMcp {
             .map_err(invalid)?,
             cancellation,
             progress,
+            None,
         )
         .await
     }

@@ -1,5 +1,6 @@
 mod artifact;
 mod audit;
+pub mod caller;
 mod catalog;
 mod identity;
 mod policy;

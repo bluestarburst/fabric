@@ -82,6 +82,11 @@ function handle(method, params) {
           },
         };
       }
+      if (process.argv.includes("--check-test-caller") &&
+          (params._meta?.["app.openrtc.fabric/callerIdentity"] !== "synthetic-session" ||
+           params._meta?.["app.openrtc.fabric/caller.v1"])) {
+        return { error: { code: -32602, message: "Incorrect caller metadata" } };
+      }
       const echo = params.arguments ?? {};
       return {
         value: {
