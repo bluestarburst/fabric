@@ -442,29 +442,27 @@ mod tests {
         );
     }
 
-    #[test]
-    fn child_environment_is_isolated() {
+    #[tokio::test]
+    async fn child_environment_is_isolated() {
         let mut cmd = tokio::process::Command::new(std::env::current_exe().unwrap());
         cmd.env("UNRELATED_TOKEN", "synthetic");
         isolate_environment(&mut cmd);
         cmd.env("EXPLICIT_TEST_SETTING", "present");
-        let result = cmd.args(["--exact", "tests::inspect_child_env"]).output();
-        let result = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .unwrap()
-            .block_on(result)
+        let result = cmd
+            .args(["--exact", "tests::inspect_child_env", "--ignored"])
+            .output()
+            .await
             .unwrap();
         assert!(result.status.success());
         assert!(String::from_utf8_lossy(&result.stdout).contains("1 passed"));
     }
 
     #[test]
+    #[ignore = "invoked by child_environment_is_isolated in a separate process"]
     fn inspect_child_env() {
-        if std::env::var_os("EXPLICIT_TEST_SETTING").is_some() {
-            assert!(std::env::var_os("UNRELATED_TOKEN").is_none());
-            assert!(std::env::var_os("CARGO_MANIFEST_DIR").is_none());
-        }
+        assert_eq!(std::env::var("EXPLICIT_TEST_SETTING").unwrap(), "present");
+        assert!(std::env::var_os("UNRELATED_TOKEN").is_none());
+        assert!(std::env::var_os("CARGO_MANIFEST_DIR").is_none());
     }
 
     #[test]
