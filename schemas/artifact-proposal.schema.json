@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactProposal",
+  "type": "object",
+  "properties": {
+    "protocolVersion": {
+      "type": "string"
+    },
+    "proposalId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "$ref": "#/$defs/ProposalKind"
+    },
+    "title": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/ToolProvenance"
+    },
+    "state": {
+      "$ref": "#/$defs/ProposalState"
+    },
+    "artifactDigest": {
+      "type": "string"
+    },
+    "stagedPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "manifest": true,
+    "validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidationReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "activation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactActivation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "proposalId",
+    "kind",
+    "title",
+    "provenance",
+    "state",
+    "artifactDigest",
+    "manifest",
+    "createdAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "ProposalKind": {
+      "type": "string",
+      "enum": [
+        "skill",
+        "mcp_connection",
+        "declarative_provider",
+        "wasi_provider"
+      ]
+    },
+    "ToolProvenance": {
+      "type": "object",
+      "properties": {
+        "sourceKind": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signatureKeyId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sourceKind",
+        "sourceId"
+      ]
+    },
+    "ProposalState": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "staged",
+        "validated",
+        "approved",
+        "rejected",
+        "active"
+      ]
+    },
+    "ValidationReport": {
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "validatorVersion": {
+          "type": "string"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ValidationFinding"
+          }
+        },
+        "requestedPermissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observedPermissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permissionDiff": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sbomDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "validatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "proposalId",
+        "validatorVersion",
+        "valid",
+        "findings",
+        "requestedPermissions",
+        "observedPermissions",
+        "permissionDiff",
+        "validatedAt"
+      ]
+    },
+    "ValidationFinding": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "message": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ]
+    },
+    "RiskLevel": {
+      "type": "string",
+      "enum": [
+        "read_only",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "ArtifactActivation": {
+      "type": "object",
+      "properties": {
+        "signingKeyId": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "activatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "activatedBy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "signingKeyId",
+        "signature",
+        "activatedAt",
+        "activatedBy"
+      ]
+    }
+  }
+}

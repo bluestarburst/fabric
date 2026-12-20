@@ -1,0 +1,14 @@
+{
+  "name": "@openrtc/fabric-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "build": "pnpm --filter @openrtc/fabric build",
+    "check": "node scripts/check-disclosure.mjs && cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && pnpm --filter @openrtc/fabric check",
+    "generate": "cargo run -p fabric-protocol --bin generate",
+    "test": "node --test scripts/disclosure.test.mjs && cargo test --workspace && pnpm --filter @openrtc/fabric test"
+  }
+}

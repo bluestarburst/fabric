@@ -1,0 +1,12 @@
+interface:
+  display_name: "Discover Fabric Tools"
+  short_description: "Find and safely use capabilities through Fabric"
+  default_prompt: "Use $discover-fabric-tools to find the right capability and inspect it before execution."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "fabric"
+      description: "Fabric progressive capability discovery and execution server"
+      transport: "stdio"
+policy:
+  allow_implicit_invocation: true

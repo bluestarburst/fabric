@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProviderLease",
+  "type": "object",
+  "properties": {
+    "protocolVersion": {
+      "type": "string"
+    },
+    "providerId": {
+      "type": "string"
+    },
+    "deviceId": {
+      "type": "string"
+    },
+    "runtimeInstanceId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "revision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "health": {
+      "$ref": "#/$defs/ProviderHealth"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "locality": {
+      "type": "string"
+    },
+    "trust": {
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "estimatedLatencyMs": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "estimatedCostMicros": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ToolDescriptor"
+      }
+    },
+    "signingKeyId": {
+      "type": "string"
+    },
+    "signature": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "providerId",
+    "deviceId",
+    "runtimeInstanceId",
+    "revision",
+    "issuedAt",
+    "expiresAt",
+    "health",
+    "platforms",
+    "locality",
+    "trust",
+    "estimatedLatencyMs",
+    "estimatedCostMicros",
+    "tools",
+    "signingKeyId",
+    "signature"
+  ],
+  "$defs": {
+    "ProviderHealth": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable"
+      ]
+    },
+    "ToolDescriptor": {
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "type": "string"
+        },
+        "stableId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputSchema": true,
+        "outputSchema": true,
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "annotations": {
+          "$ref": "#/$defs/McpAnnotations"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ToolProvenance"
+        },
+        "descriptorDigest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "stableId",
+        "version",
+        "title",
+        "description",
+        "inputSchema",
+        "platforms",
+        "risk",
+        "permissions",
+        "annotations",
+        "provenance",
+        "descriptorDigest"
+      ]
+    },
+    "RiskLevel": {
+      "type": "string",
+      "enum": [
+        "read_only",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "McpAnnotations": {
+      "type": "object",
+      "properties": {
+        "readOnlyHint": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "destructiveHint": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "idempotentHint": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "openWorldHint": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolProvenance": {
+      "type": "object",
+      "properties": {
+        "sourceKind": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signatureKeyId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sourceKind",
+        "sourceId"
+      ]
+    }
+  }
+}

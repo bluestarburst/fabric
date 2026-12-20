@@ -1,0 +1,23 @@
+{
+  "name": "fabric",
+  "version": "0.1.0",
+  "description": "Progressive discovery and execution of local and remote capabilities through Fabric.",
+  "author": {
+    "name": "Bluestar Bursts",
+    "url": "https://github.com/bluestarburst"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Fabric",
+    "shortDescription": "Discover and safely use capabilities through Fabric.",
+    "longDescription": "Fabric gives Codex a small, stable MCP surface for searching, inspecting, and calling signed local or remote tools without loading the full catalog into every model turn.",
+    "developerName": "Bluestar Bursts",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Find the best Fabric tool for this task and inspect it before calling it.",
+      "Show pending Fabric proposals and their validation results."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

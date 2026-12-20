@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fabric": {
+      "command": "fabric",
+      "args": ["mcp", "--transport", "stdio"]
+    }
+  }
+}

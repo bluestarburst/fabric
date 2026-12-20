@@ -1,0 +1,9 @@
+{
+  "providerId": "brave.search",
+  "executable": "/ABSOLUTE/PATH/TO/npx",
+  "args": ["-y", "@brave/brave-search-mcp-server", "--transport", "stdio"],
+  "envSecretRefs": {
+    "BRAVE_API_KEY": "brave.api-key"
+  },
+  "callTimeoutSecs": 120
+}

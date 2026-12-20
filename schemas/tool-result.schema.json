@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ToolResult",
+  "type": "object",
+  "properties": {
+    "protocolVersion": {
+      "type": "string"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "content": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ToolContent"
+      }
+    },
+    "structuredContent": true,
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolError"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retry": {
+      "$ref": "#/$defs/RetryClassification"
+    },
+    "auditReference": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "requestId",
+    "content",
+    "retry",
+    "auditReference"
+  ],
+  "$defs": {
+    "ToolContent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "image"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "data",
+            "mime_type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uri": {
+              "type": "string"
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "resource"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "uri"
+          ]
+        }
+      ]
+    },
+    "ToolError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "RetryClassification": {
+      "type": "string",
+      "enum": [
+        "never",
+        "safe",
+        "after_reconnect",
+        "after_approval"
+      ]
+    }
+  }
+}

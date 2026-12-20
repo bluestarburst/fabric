@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ValidationReport",
+  "type": "object",
+  "properties": {
+    "proposalId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "validatorVersion": {
+      "type": "string"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ValidationFinding"
+      }
+    },
+    "requestedPermissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observedPermissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "permissionDiff": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sbomDigest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "validatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "proposalId",
+    "validatorVersion",
+    "valid",
+    "findings",
+    "requestedPermissions",
+    "observedPermissions",
+    "permissionDiff",
+    "validatedAt"
+  ],
+  "$defs": {
+    "ValidationFinding": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "message": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ]
+    },
+    "RiskLevel": {
+      "type": "string",
+      "enum": [
+        "read_only",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  }
+}

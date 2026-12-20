@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ToolProgressEvent",
+  "description": "A bounded, normalized progress observation produced while a Fabric tool is\nexecuting. Progress is descriptive only: it cannot approve, reroute, or\nmutate the call and is safe to project through MCP into the originating\nconversation.",
+  "type": "object",
+  "properties": {
+    "protocolVersion": {
+      "type": "string"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sequence": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "stage": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "progress": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "total": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "structuredContent": true
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "requestId",
+    "sequence",
+    "stage",
+    "message"
+  ]
+}

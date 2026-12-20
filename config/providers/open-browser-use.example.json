@@ -1,0 +1,7 @@
+{
+  "providerId": "ifuryst.open-browser-use",
+  "executable": "/ABSOLUTE/PATH/TO/obu",
+  "args": ["mcp"],
+  "envSecretRefs": {},
+  "callTimeoutSecs": 300
+}

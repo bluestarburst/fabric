@@ -1,0 +1,7 @@
+{
+  "providerId": "ifuryst.open-computer-use",
+  "executable": "/ABSOLUTE/PATH/TO/open-computer-use",
+  "args": ["mcp"],
+  "envSecretRefs": {},
+  "callTimeoutSecs": 300
+}

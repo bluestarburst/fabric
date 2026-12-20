@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ToolCall",
+  "type": "object",
+  "properties": {
+    "protocolVersion": {
+      "type": "string"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "toolId": {
+      "type": "string"
+    },
+    "descriptorDigest": {
+      "type": "string"
+    },
+    "input": true,
+    "deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "route": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolRoute"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "idempotencyKey": {
+      "type": "string"
+    },
+    "callerIdentity": {
+      "type": "string"
+    },
+    "approvalProof": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "requestId",
+    "toolId",
+    "descriptorDigest",
+    "input",
+    "deadline",
+    "idempotencyKey",
+    "callerIdentity"
+  ],
+  "$defs": {
+    "ToolRoute": {
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "type": "string"
+        },
+        "runtimeInstanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "leaseRevision": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "providerId",
+        "runtimeInstanceId",
+        "leaseRevision"
+      ]
+    }
+  }
+}

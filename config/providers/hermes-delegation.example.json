@@ -1,0 +1,8 @@
+{
+  "providerId": "hermes.delegate.desktop-b",
+  "deviceId": "desktop-b",
+  "sourceHarnessId": "hermes:desktop-a:personal",
+  "targetHarnessId": "hermes:desktop-b:research",
+  "baseUrl": "http://127.0.0.1:8642",
+  "secretRef": "fabric.hermes.desktop-b.api-key"
+}
